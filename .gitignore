@@ -1,0 +1,17 @@
+.venv/
+.tools/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+*.db
+*.db-shm
+*.db-wal
+.env
+.DS_Store
+coverage/
+*.tsbuildinfo
+.vitest/
+.local/

@@ -1,0 +1,28 @@
+{
+  "name": "orbit-workspace",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": ".venv/bin/python backend/start.py --reload --reload-dir backend --host 127.0.0.1",
+    "dev:web": "npm run dev --workspace frontend",
+    "build": "npm run build --workspace frontend",
+    "test": ".venv/bin/python -m pytest",
+    "test:web": "npm run test --workspace frontend",
+    "db:migrate": ".venv/bin/alembic upgrade head",
+    "db:setup": ".venv/bin/python scripts/local_postgres.py setup",
+    "db:start": ".venv/bin/python scripts/local_postgres.py start",
+    "db:stop": ".venv/bin/python scripts/local_postgres.py stop",
+    "db:status": ".venv/bin/python scripts/local_postgres.py status",
+    "db:seed": ".venv/bin/python backend/manage_data.py --seed-realistic",
+    "db:counts": ".venv/bin/python backend/manage_data.py",
+    "db:shell": ".venv/bin/python scripts/local_postgres.py shell",
+    "format": "prettier --write frontend/src frontend/vite.config.ts"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "prettier": "3.10.1"
+  }
+}

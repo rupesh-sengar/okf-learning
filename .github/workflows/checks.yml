@@ -1,0 +1,43 @@
+name: Checks
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: orbit
+          POSTGRES_PASSWORD: orbit-ci-only
+          POSTGRES_DB: orbit_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U orbit -d orbit_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: pip install uv==0.13.10
+      - run: uv sync --frozen
+      - run: npm ci
+      - run: npm test
+      - run: uv run python -m pytest --postgres
+        env:
+          DATABASE_URL: postgresql+asyncpg://orbit:orbit-ci-only@127.0.0.1:5432/orbit_test
+      - run: npm run test:web
+      - run: npm run build
+      - run: uv run alembic upgrade head
+        env:
+          DATABASE_URL: sqlite+aiosqlite:///./ci-migrations.db
+      - run: uv run alembic check
+        env:
+          DATABASE_URL: sqlite+aiosqlite:///./ci-migrations.db
